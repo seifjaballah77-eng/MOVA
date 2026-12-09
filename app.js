@@ -39,3 +39,47 @@ if(localStorage.getItem("mova-theme")==="light")document.body.classList.add("lig
 $("#todayLabel").textContent=new Intl.DateTimeFormat("ar-TN",{weekday:"long",day:"numeric",month:"long"}).format(new Date());
 function renderAll(){renderHero();renderCards();renderSaved();renderCalendar();}
 renderAll();setInterval(()=>{updateHeroTimer();renderCards();},1000);
+
+// MOVA calendar-aware countdown: complete calendar months, then remaining days and clock time.
+function timeParts(target){
+  const now=new Date(), end=new Date(target);
+  if(end<=now)return {months:0,days:0,hours:0,mins:0,secs:0};
+  const monthIndex=d=>d.getFullYear()*12+d.getMonth();
+  const atMonth=(base,offset)=>{
+    const d=new Date(base), day=d.getDate();
+    d.setDate(1); d.setMonth(d.getMonth()+offset);
+    const last=new Date(d.getFullYear(),d.getMonth()+1,0).getDate();
+    d.setDate(Math.min(day,last));
+    return d;
+  };
+  let months=monthIndex(end)-monthIndex(now);
+  while(months>0 && atMonth(now,months)>end) months--;
+  let remainder=end-atMonth(now,months);
+  const days=Math.floor(remainder/86400000); remainder-=days*86400000;
+  const hours=Math.floor(remainder/3600000); remainder-=hours*3600000;
+  const mins=Math.floor(remainder/60000); remainder-=mins*60000;
+  const secs=Math.floor(remainder/1000);
+  return {months,days,hours,mins,secs};
+}
+function updateHeroTimer(){
+  const e=allEvents()[0]; if(!e)return;
+  const t=timeParts(e.date);
+  $("#months").textContent=String(t.months).padStart(2,"0");
+  $("#days").textContent=String(t.days).padStart(2,"0");
+  $("#hours").textContent=String(t.hours).padStart(2,"0");
+  $("#minutes").textContent=String(t.mins).padStart(2,"0");
+  $("#seconds").textContent=String(t.secs).padStart(2,"0");
+}
+function renderCards(){
+  const list=allEvents().filter(e=>activeCategory==="الكل"||e.category===activeCategory);
+  $("#eventGrid").classList.toggle("list-view",listMode);
+  $("#eventGrid").innerHTML=list.length?list.map(e=>{
+    const t=timeParts(e.date);
+    return `<article class="event-card" style="--event-glow:${e.category==="دينية"?"rgba(129,151,128,.2)":"rgba(216,189,134,.14)"}">
+      <div class="event-card-top"><span class="event-symbol">${e.symbol||"✦"}</span><span class="event-category">${e.category}</span><button class="save-event ${saved.has(e.id)?"saved":""}" data-save="${e.id}" aria-label="حفظ ${escapeHtml(e.name)}">${saved.has(e.id)?"♥":"♡"}</button></div>
+      <h3>${escapeHtml(e.name)}</h3><div class="event-date">${fmtDate(e.date)}</div>
+      <div class="event-timer"><span>${t.months} شهر</span> · <span>${t.days} يوم</span> · ${String(t.hours).padStart(2,"0")}:${String(t.mins).padStart(2,"0")}:${String(t.secs).padStart(2,"0")}</div>
+    </article>`;
+  }).join(""):'<div class="empty-state">لا توجد مناسبات في هذا التصنيف حاليًا.</div>';
+  $$("[data-save]").forEach(b=>b.addEventListener("click",()=>toggleSave(b.dataset.save)));
+}
