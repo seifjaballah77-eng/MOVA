@@ -132,3 +132,7 @@ function addMovaSharedAndHijri(){
  dates.forEach((a,i)=>{for(let yr=y;yr<=y+2;yr++){let found=null;try{for(let d=new Date(yr,0,1);d<new Date(yr+1,0,1);d.setDate(d.getDate()+1)){let p=new Intl.DateTimeFormat("en-u-ca-islamic-umalqura",{month:"numeric",day:"numeric"}).formatToParts(d);if(Number(p.find(x=>x.type==="month").value)===a[0]&&Number(p.find(x=>x.type==="day").value)===a[1]){found=new Date(d);break}}}catch(e){}if(found&&found>new Date()){let id="mova-hijri-"+i+"-"+yr;if(!events.some(e=>e.id===id))events.push({id,name:a[2],category:"دينية",date:found,symbol:a[3],description:a[2]+" — التاريخ تقديري وقد يختلف حسب رؤية الهلال."})}}});
 }
 addMovaSharedAndHijri();
+
+let movaEmojiChosen="🎉";
+const emojiInput=document.querySelector("#customSymbol");
+if(emojiInput){emojiInput.addEventListener("input",e=>movaEmojiChosen=e.target.value||"🎉");document.querySelector("#createForm").addEventListener("submit",()=>{setTimeout(()=>{if(customEvents.length){customEvents[customEvents.length-1].symbol=movaEmojiChosen;localStorage.setItem("mova-custom",JSON.stringify(customEvents));renderAll()}movaEmojiChosen="🎉"},0)})}
