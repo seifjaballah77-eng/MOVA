@@ -83,3 +83,22 @@ function renderCards(){
   }).join(""):'<div class="empty-state">لا توجد مناسبات في هذا التصنيف حاليًا.</div>';
   $$("[data-save]").forEach(b=>b.addEventListener("click",()=>toggleSave(b.dataset.save)));
 }
+
+let activeDetailEvent=null;
+function eventUrl(e){const base=location.href.split("#")[0];const params=new URLSearchParams({name:e.name,date:new Date(e.date).toISOString(),category:e.category||"شخصية",description:e.description||"",symbol:e.symbol||"✦"});return base+"#/event/"+encodeURIComponent(e.id)+"?"+params.toString();}
+function routeEvent(){const m=location.hash.match(/^#\/event\/([^?]+)/);if(!m)return null;const id=decodeURIComponent(m[1]);const known=allEvents().find(e=>e.id===id);if(known)return known;const p=new URLSearchParams(location.hash.split("?")[1]||"");const name=p.get("name"),date=p.get("date");return name&&date&&!isNaN(new Date(date))?{id,name,date:new Date(date),category:p.get("category")||"شخصية",description:p.get("description")||"",symbol:p.get("symbol")||"✦"}:null;}
+function openEvent(e){location.hash="/event/"+encodeURIComponent(e.id)+"?"+new URLSearchParams({name:e.name,date:new Date(e.date).toISOString(),category:e.category||"شخصية",description:e.description||"",symbol:e.symbol||"✦"}).toString();}
+function detailTick(){if(!activeDetailEvent)return;const t=timeParts(activeDetailEvent.date);for(const [id,v] of Object.entries({detailMonths:t.months,detailDays:t.days,detailHours:t.hours,detailMinutes:t.mins,detailSeconds:t.secs}))$("#"+id).textContent=String(v).padStart(2,"0");}
+function showDetail(e){activeDetailEvent=e;document.body.classList.add("event-open");$("#eventDetail").hidden=false;$("#detailTitle").textContent=e.name;$("#detailDescription").textContent=e.description||"لحظة تستحق الانتظار.";$("#detailCategory").textContent=e.category||"مناسبة";$("#detailDate").textContent=fmtDate(new Date(e.date));$("#detailSymbol").textContent=e.symbol||"✦";$("#detailSave").textContent=saved.has(e.id)?"♥ محفوظة":"♡ حفظ المناسبة";document.title=e.name+" — MOVA";detailTick();}
+function syncEventRoute(){const e=routeEvent();if(e)showDetail(e);else{activeDetailEvent=null;$("#eventDetail").hidden=true;document.body.classList.remove("event-open");document.title="MOVA — Every moment matters";}}
+function renderCards(){
+ const list=allEvents().filter(e=>activeCategory==="الكل"||e.category===activeCategory);$("#eventGrid").classList.toggle("list-view",listMode);
+ $("#eventGrid").innerHTML=list.length?list.map(e=>{const t=timeParts(e.date);return `<article class="event-card"><div class="event-card-top"><span class="event-symbol">${escapeHtml(e.symbol||"✦")}</span><span class="event-category">${escapeHtml(e.category)}</span><button class="save-event ${saved.has(e.id)?"saved":""}" data-save="${escapeHtml(e.id)}">${saved.has(e.id)?"♥":"♡"}</button></div><h3>${escapeHtml(e.name)}</h3><div class="event-date">${fmtDate(e.date)}</div><div class="event-timer"><span>${t.months} شهر</span> · <span>${t.days} يوم</span> · ${String(t.hours).padStart(2,"0")}:${String(t.mins).padStart(2,"0")}:${String(t.secs).padStart(2,"0")}</div><a class="event-open-link" href="${eventUrl(e)}" data-open-event="${escapeHtml(e.id)}">فتح صفحة المناسبة ←</a></article>`;}).join(""):'<div class="empty-state">لا توجد مناسبات في هذا التصنيف حاليًا.</div>';
+ $$("[data-save]").forEach(b=>b.addEventListener("click",()=>toggleSave(b.dataset.save)));
+ $$("[data-open-event]").forEach(a=>a.addEventListener("click",ev=>{ev.preventDefault();const e=allEvents().find(x=>x.id===a.dataset.openEvent);if(e)openEvent(e);}));
+}
+$("#heroExplore").addEventListener("click",()=>{const e=allEvents()[0];if(e)openEvent(e);});
+$("#detailBack").addEventListener("click",()=>{location.hash="home";});
+$("#detailSave").addEventListener("click",()=>{if(activeDetailEvent){toggleSave(activeDetailEvent.id);$("#detailSave").textContent=saved.has(activeDetailEvent.id)?"♥ محفوظة":"♡ حفظ المناسبة";}});
+$("#detailShare").addEventListener("click",async()=>{if(!activeDetailEvent)return;const url=eventUrl(activeDetailEvent);try{await navigator.clipboard.writeText(url);$("#detailLinkHint").textContent="تم نسخ الرابط، يمكنك مشاركته الآن.";}catch(e){$("#detailLinkHint").textContent=url;}});
+window.addEventListener("hashchange",syncEventRoute);syncEventRoute();setInterval(detailTick,1000);
