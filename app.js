@@ -15,7 +15,7 @@ let saved=new Set(JSON.parse(localStorage.getItem("mova-saved")||"[]"));let acti
 const BIRTHDAY_KEY="mova-birthday";
 function getBirthdayDate(){
  const raw=localStorage.getItem(BIRTHDAY_KEY);if(!raw)return null;
- const m=String(raw).match(/^(\\d{4})-(\\d{2})-(\\d{2})$/);if(!m)return null;
+ const m=String(raw).match(/^(\d{4})-(\d{2})-(\d{2})$/);if(!m)return null;
  const y=Number(m[1]),mo=Number(m[2])-1,d=Number(m[3]),check=new Date(y,mo,d);
  return check.getFullYear()===y&&check.getMonth()===mo&&check.getDate()===d?{month:mo,day:d,raw}:null;
 }
