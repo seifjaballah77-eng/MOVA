@@ -62,7 +62,7 @@ $("#themeToggle").addEventListener("click",()=>{document.body.classList.toggle("
 if(localStorage.getItem("mova-theme")==="light")document.body.classList.add("light");
 $("#todayLabel").textContent=new Intl.DateTimeFormat("ar-TN",{weekday:"long",day:"numeric",month:"long"}).format(new Date());
 function renderAll(){renderHero();renderCards();renderSaved();renderCalendar();}
-renderAll();setInterval(()=>{updateHeroTimer();renderCards();},1000);
+renderAll();setInterval(()=>{updateHeroTimer();renderCards();},1000);setInterval(()=>{const e=allEvents()[0];if(e)updateHeroMilliseconds(e.date);},37);
 
 // MOVA calendar-aware countdown: complete calendar months, then remaining days and clock time.
 function timeParts(target){
@@ -93,6 +93,13 @@ function updateHeroTimer(){
   $("#hours").textContent=String(t.hours).padStart(2,"0");
   $("#minutes").textContent=String(t.mins).padStart(2,"0");
   $("#seconds").textContent=String(t.secs).padStart(2,"0");
+  updateHeroMilliseconds(e.date);
+}
+function updateHeroMilliseconds(target){
+  const node=$("#milliseconds"); if(!node)return;
+  const end=new Date(target).getTime();
+  const left=Number.isFinite(end)?Math.max(0,end-Date.now()):0;
+  node.textContent=String(Math.floor(left%1000)).padStart(3,"0");
 }
 function renderCards(){
   const list=allEvents().filter(e=>activeCategory==="الكل"||e.category===activeCategory);
