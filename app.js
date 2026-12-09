@@ -120,3 +120,15 @@ if(!chosenCountry){$("#countryGate").hidden=false;$("#countryChange").hidden=tru
 function celebrateMova(e){if(document.querySelector(".celebration-overlay"))return;let layer=document.createElement("div");layer.className="celebration-overlay";layer.innerHTML='<div class="celebration-message"><span>'+e.symbol+' 🎊 ✨</span><strong>'+e.name+'</strong><p>وصلت اللحظة التي انتظرتها!</p></div>';for(let i=0;i<55;i++){let p=document.createElement("i");p.className="confetti-piece";p.style.left=Math.random()*100+"%";p.style.animationDelay=Math.random()*2+"s";p.style.setProperty("--drift",(Math.random()*180-90)+"px");layer.appendChild(p)}document.body.appendChild(layer);setTimeout(()=>layer.remove(),6500)}
 let celebrationDone={};function movaRefresh(){updateHeroTimer();renderCards();if(typeof detailTick==="function")detailTick();document.querySelectorAll(".event-card").forEach(card=>{let title=card.querySelector("h3")?.textContent,e=allEvents().find(x=>x.name===title);if(!e)return;let left=new Date(e.date)-new Date();card.classList.toggle("mova-month-near",left>864e5&&left<=30*864e5);card.classList.toggle("mova-day-near",left>0&&left<=864e5)});allEvents().forEach(e=>{let left=new Date(e.date)-new Date(),key=e.id+new Date(e.date).toDateString();if(left<=0&&!celebrationDone[key]){celebrationDone[key]=true;celebrateMova(e)}})}
 setInterval(movaRefresh,1000);
+
+/* Add common fixed-date observances and Hijri events after the selected country is known. */
+function addMovaSharedAndHijri(){
+ const y=new Date().getFullYear();
+ const fixed=[["mova-labour","عيد العمال العالمي",5,1,"🛠️"],["mova-africa","يوم أفريقيا",5,25,"🌍"],["mova-christmas","عيد الميلاد المجيد",12,25,"🎄"]];
+ fixed.forEach(a=>{let d=new Date(y,a[2]-1,a[3]);if(d<=new Date())d=new Date(y+1,a[2]-1,a[3]);if(!events.some(e=>e.id===a[0]))events.push({id:a[0],name:a[1],category:"عالمية",date:d,symbol:a[4],description:a[1]})});
+ const islamicCodes=["TN","DZ","MA","EG","LY","SD","MR","SO","DJ","KM","SA","AE","QA","KW","OM","JO","LB","IQ","PS","YE","PK","BD","AF","IR","ID","MY","TR"];
+ if(!chosenCountry||!islamicCodes.includes(chosenCountry[0]))return;
+ const dates=[[10,1,"عيد الفطر المبارك","🌙"],[12,10,"عيد الأضحى المبارك","🐑"],[1,1,"رأس السنة الهجرية","🌙"],[3,12,"المولد النبوي الشريف","🕌"]];
+ dates.forEach((a,i)=>{for(let yr=y;yr<=y+2;yr++){let found=null;try{for(let d=new Date(yr,0,1);d<new Date(yr+1,0,1);d.setDate(d.getDate()+1)){let p=new Intl.DateTimeFormat("en-u-ca-islamic-umalqura",{month:"numeric",day:"numeric"}).formatToParts(d);if(Number(p.find(x=>x.type==="month").value)===a[0]&&Number(p.find(x=>x.type==="day").value)===a[1]){found=new Date(d);break}}}catch(e){}if(found&&found>new Date()){let id="mova-hijri-"+i+"-"+yr;if(!events.some(e=>e.id===id))events.push({id,name:a[2],category:"دينية",date:found,symbol:a[3],description:a[2]+" — التاريخ تقديري وقد يختلف حسب رؤية الهلال."})}}});
+}
+addMovaSharedAndHijri();
