@@ -23,12 +23,12 @@ function nextBirthday(){
  const birth=getBirthdayDate();if(!birth)return null;
  const now=new Date();let y=now.getFullYear();
  const makeDate=year=>new Date(year,birth.month,Math.min(birth.day,new Date(year,birth.month+1,0).getDate()));
- let next=makeDate(y);if(next<=now)next=makeDate(y+1);return next;
+ let next=makeDate(y);const todayStart=new Date(now.getFullYear(),now.getMonth(),now.getDate());if(next<todayStart)next=makeDate(y+1);return next;
 }
 function birthdayEvent(){
  const date=nextBirthday();return date?{id:"birthday",name:"يوم ميلادك",category:"شخصية",date,symbol:"✿",description:"عام جديد من الحكايات والذكريات."}:null;
 }
-const allEvents=()=>{const birthday=birthdayEvent();return [...events,...customEvents,...(birthday?[birthday]:[])].filter(e=>e.date>new Date()).filter(e=>e.category!=="وطنية"||(chosenCountry&&String(e.id).startsWith("country-"+chosenCountry[0]+"-"))).sort((a,b)=>a.date-b.date);};
+const allEvents=()=>{const birthday=birthdayEvent();return [...events,...customEvents,...(birthday?[birthday]:[])].filter(e=>e.id==="birthday"||e.date>new Date()).filter(e=>e.category!=="وطنية"||(chosenCountry&&String(e.id).startsWith("country-"+chosenCountry[0]+"-"))).sort((a,b)=>a.date-b.date);};
 const fmtDate=d=>new Intl.DateTimeFormat(document.documentElement.lang==="ar"?"ar-TN":"fr-FR",{day:"numeric",month:"long",year:"numeric"}).format(d);
 const remaining=d=>Math.max(0,d-new Date());
 function timeParts(target){
