@@ -9,17 +9,25 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=20261209-3">
+  <link rel="stylesheet" href="styles.css?v=20261209-4">
 </head>
 <body>
 <section id="countryGate" class="country-gate" hidden><div class="country-card glass"><span class="brand-mark">m</span><h1 id="gateTitle">اختر بلدك</h1><p id="gateHint">لتظهر المناسبات بلغتك وبحسب بلدك</p><input id="countrySearch" type="search" placeholder="ابحث عن بلدك..."><div id="countryResults" class="country-results"></div></div></section><button id="countryChange" class="country-change" type="button"><span id="countryFlag">🌍</span><span id="countryName">اختيار البلد</span></button>
+  <aside class="side-rail glass" aria-label="التنقل الرئيسي">
+    <a class="rail-brand" href="#" aria-label="MOVA"><span class="brand-mark">m</span></a>
+    <span class="rail-divider"></span>
+    <a class="rail-link active" href="#discover" aria-label="اكتشف" title="اكتشف"><span>◈</span><small>اكتشف</small></a>
+    <a class="rail-link" href="#all-events" aria-label="المناسبات" title="المناسبات"><span>✧</span><small>المناسبات</small></a>
+    <a class="rail-link" href="#calendar" aria-label="التقويم" title="التقويم"><span>▦</span><small>التقويم</small></a>
+    <a class="rail-link" href="#my-moments" aria-label="لحظاتي" title="لحظاتي"><span>♡</span><small>لحظاتي</small></a>
+    <span class="rail-divider"></span>
+    <button class="rail-link rail-create" id="railCreate" type="button" aria-label="إنشاء عداد" title="إنشاء عداد"><span>＋</span><small>إنشاء</small></button>
+  </aside>
   <div class="ambient ambient-one"></div><div class="ambient ambient-two"></div>
   <div class="app-shell">
     <header class="topbar glass">
       <a class="brand" href="#" aria-label="MOVA home"><span class="brand-mark">m</span><span>MOVA</span></a>
-      <nav class="top-links" aria-label="Main navigation">
-        <a class="active" href="#discover">اكتشف</a><a href="#calendar">التقويم</a><a href="#my-moments">لحظاتي</a>
-      </nav>
+      <span class="topbar-caption">كل لحظة لها موعد</span>
       <div class="top-actions">
         <button class="icon-button" id="searchToggle" aria-label="بحث" title="بحث"><svg viewBox="0 0 24 24"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 5 5"/></svg></button>
         <button class="icon-button" id="themeToggle" aria-label="تغيير المظهر" title="تغيير المظهر"><svg viewBox="0 0 24 24"><path d="M20.5 15.2A8.4 8.4 0 0 1 8.8 3.5 8.5 8.5 0 1 0 20.5 15.2Z"/></svg></button>
@@ -119,6 +127,6 @@
       <button class="button button-primary modal-submit" type="submit">حفظ تاريخ ميلادي</button>
     </form>
   </dialog>
-  <script src="app.js?v=20261209-5"></script>
+  <script src="app.js?v=20261209-6"></script>
 </body>
 </html>
