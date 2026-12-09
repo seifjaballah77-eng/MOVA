@@ -15,9 +15,33 @@ let saved=new Set(JSON.parse(localStorage.getItem("mova-saved")||"[]"));let acti
 const allEvents=()=>[...events,...customEvents].filter(e=>e.date>new Date()).sort((a,b)=>a.date-b.date);
 const fmtDate=d=>new Intl.DateTimeFormat(document.documentElement.lang==="ar"?"ar-TN":"fr-FR",{day:"numeric",month:"long",year:"numeric"}).format(d);
 const remaining=d=>Math.max(0,d-new Date());
-function timeParts(d){let n=remaining(d),days=Math.floor(n/86400000),hours=Math.floor(n%86400000/3600000),mins=Math.floor(n%3600000/60000),secs=Math.floor(n%60000/1000);return {days,hours,mins,secs};}
+function timeParts(target){
+ const end=new Date(target),now=new Date();
+ if(!Number.isFinite(end.getTime())||end<=now)return {months:0,days:0,hours:0,mins:0,secs:0};
+ const monthIndex=d=>d.getFullYear()*12+d.getMonth();
+ const addMonths=(base,count)=>{
+  const d=new Date(base),day=d.getDate();
+  d.setDate(1);d.setMonth(d.getMonth()+count);
+  const last=new Date(d.getFullYear(),d.getMonth()+1,0).getDate();
+  d.setDate(Math.min(day,last));return d;
+ };
+ let months=monthIndex(end)-monthIndex(now);
+ while(months>0&&addMonths(now,months)>end)months--;
+ const afterMonths=addMonths(now,months);
+ let rest=Math.max(0,end-afterMonths);
+ const days=Math.floor(rest/86400000);rest-=days*86400000;
+ const hours=Math.floor(rest/3600000);rest-=hours*3600000;
+ const mins=Math.floor(rest/60000);rest-=mins*60000;
+ const secs=Math.floor(rest/1000);
+ return {months,days,hours,mins,secs};
+}
 function renderHero(){let e=allEvents()[0];if(!e)return;$("#heroTitle").textContent=e.name;$("#heroDescription").textContent=e.description||"لحظة تستحق الانتظار.";$("#heroDate").textContent=fmtDate(e.date);$("#heroSave").textContent=saved.has(e.id)?"♥ محفوظ":"♡ حفظ";$("#heroSave").dataset.id=e.id;updateHeroTimer();}
-function updateHeroTimer(){let e=allEvents()[0];if(!e)return;let t=timeParts(e.date);$("#days").textContent=String(t.days).padStart(2,"0");$("#hours").textContent=String(t.hours).padStart(2,"0");$("#minutes").textContent=String(t.mins).padStart(2,"0");$("#seconds").textContent=String(t.secs).padStart(2,"0");}
+function updateHeroTimer(){
+ const e=allEvents()[0];if(!e)return;
+ const t=timeParts(e.date);
+ const values={months:t.months,days:t.days,hours:t.hours,minutes:t.mins,seconds:t.secs};
+ Object.entries(values).forEach(([id,value])=>{const node=document.getElementById(id);if(node)node.textContent=String(value).padStart(2,"0")});
+}
 function renderCards(){let list=allEvents().filter(e=>activeCategory==="الكل"||e.category===activeCategory);$("#eventGrid").classList.toggle("list-view",listMode);$("#eventGrid").innerHTML=list.length?list.map(e=>{let t=timeParts(e.date);return `<article class="event-card" style="--event-glow:${e.category==="دينية"?"rgba(129,151,128,.2)":"rgba(216,189,134,.14")}"><div class="event-card-top"><span class="event-symbol">${e.symbol||"✦"}</span><span class="event-category">${e.category}</span><button class="save-event ${saved.has(e.id)?"saved":""}" data-save="${e.id}" aria-label="حفظ ${e.name}">${saved.has(e.id)?"♥":"♡"}</button></div><h3>${escapeHtml(e.name)}</h3><div class="event-date">${fmtDate(e.date)}</div><div class="event-timer">${t.days} <span>يوم</span> · ${String(t.hours).padStart(2,"0")}:${String(t.mins).padStart(2,"0")}:${String(t.secs).padStart(2,"0")}</div></article>`}).join(""):'<div class="empty-state">لا توجد مناسبات في هذا التصنيف حاليًا.</div>';$$("[data-save]").forEach(b=>b.addEventListener("click",()=>toggleSave(b.dataset.save)));}
 function renderSaved(){let items=allEvents().filter(e=>saved.has(e.id));$("#savedEmpty").style.display=items.length?"none":"flex";$("#savedList").innerHTML=items.map(e=>`<span class="saved-item">${escapeHtml(e.name)} · ${fmtDate(e.date)}</span>`).join("");}
 function toggleSave(id){saved.has(id)?saved.delete(id):saved.add(id);localStorage.setItem("mova-saved",JSON.stringify([...saved]));renderHero();renderCards();renderSaved();}
