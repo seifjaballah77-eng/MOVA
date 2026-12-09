@@ -8,12 +8,27 @@ const events=[
  {id:"earth-day",name:"يوم الأرض",category:"عالمية",date:new Date(year+1,3,22),symbol:"◎",description:"يوم نتذكر فيه مسؤوليتنا تجاه كوكبنا."},
  {id:"labour-day",name:"عيد العمال",category:"عالمية",date:new Date(year+1,4,1),symbol:"◇",description:"تحية لكل من يصنع فرقًا بعمله."},
  {id:"republic-tn",name:"عيد الجمهورية التونسية",category:"وطنية",date:new Date(year+1,6,25),symbol:"⚑",description:"مناسبة وطنية تونسية."},
- {id:"birthday",name:"يوم ميلادك",category:"شخصية",date:new Date(year+1,8,15),symbol:"✿",description:"عام جديد من الحكايات والذكريات."},
  {id:"halloween",name:"Halloween",category:"عالمية",date:new Date(year+1,9,31),symbol:"☾",description:"أجواء خريفية مليئة بالمرح."}
 ];
 let customEvents=JSON.parse(localStorage.getItem("mova-custom")||"[]").map(e=>({...e,date:new Date(e.date)}));
 let saved=new Set(JSON.parse(localStorage.getItem("mova-saved")||"[]"));let activeCategory="الكل";let listMode=false;
-const allEvents=()=>[...events,...customEvents].filter(e=>e.date>new Date()).filter(e=>e.category!=="وطنية"||(chosenCountry&&String(e.id).startsWith("country-"+chosenCountry[0]+"-"))).sort((a,b)=>a.date-b.date);
+const BIRTHDAY_KEY="mova-birthday";
+function getBirthdayDate(){
+ const raw=localStorage.getItem(BIRTHDAY_KEY);if(!raw)return null;
+ const m=String(raw).match(/^(\\d{4})-(\\d{2})-(\\d{2})$/);if(!m)return null;
+ const y=Number(m[1]),mo=Number(m[2])-1,d=Number(m[3]),check=new Date(y,mo,d);
+ return check.getFullYear()===y&&check.getMonth()===mo&&check.getDate()===d?{month:mo,day:d,raw}:null;
+}
+function nextBirthday(){
+ const birth=getBirthdayDate();if(!birth)return null;
+ const now=new Date();let y=now.getFullYear();
+ const makeDate=year=>new Date(year,birth.month,Math.min(birth.day,new Date(year,birth.month+1,0).getDate()));
+ let next=makeDate(y);if(next<=now)next=makeDate(y+1);return next;
+}
+function birthdayEvent(){
+ const date=nextBirthday();return date?{id:"birthday",name:"يوم ميلادك",category:"شخصية",date,symbol:"✿",description:"عام جديد من الحكايات والذكريات."}:null;
+}
+const allEvents=()=>{const birthday=birthdayEvent();return [...events,...customEvents,...(birthday?[birthday]:[])].filter(e=>e.date>new Date()).filter(e=>e.category!=="وطنية"||(chosenCountry&&String(e.id).startsWith("country-"+chosenCountry[0]+"-"))).sort((a,b)=>a.date-b.date);};
 const fmtDate=d=>new Intl.DateTimeFormat(document.documentElement.lang==="ar"?"ar-TN":"fr-FR",{day:"numeric",month:"long",year:"numeric"}).format(d);
 const remaining=d=>Math.max(0,d-new Date());
 function timeParts(target){
@@ -144,8 +159,22 @@ const MOVA_COUNTRIES=[
 let lang=chosenCountry?(chosenCountry[4]==="ar"?"ar":chosenCountry[4]==="fr"?"fr":"en"):"ar";
 const countryLang=c=>c[4]==="ar"?"ar":c[4]==="fr"?"fr":"en";
 function showCountryList(q=""){let arr=MOVA_COUNTRIES.filter(c=>(c[1]+" "+c[2]+" "+c[3]+" "+c[0]).toLowerCase().includes(q.toLowerCase()));$("#countryResults").innerHTML=arr.map(c=>'<button class="country-option" data-country="'+c[0]+'"><span>'+c[5]+'</span><span>'+c[lang==="ar"?1:lang==="fr"?3:2]+'</span></button>').join("")||"<p>لا توجد نتائج</p>";$$("[data-country]").forEach(b=>b.onclick=()=>setCountry(b.dataset.country))}
-function setCountry(code){chosenCountry=MOVA_COUNTRIES.find(c=>c[0]===code);if(!chosenCountry)return;lang=countryLang(chosenCountry);localStorage.setItem("mova-country",JSON.stringify(chosenCountry));document.documentElement.lang=countryLang(chosenCountry);document.documentElement.dir=countryLang(chosenCountry)==="ar"?"rtl":"ltr";$("#countryGate").hidden=true;$("#countryChange").hidden=false;$("#countryFlag").textContent=chosenCountry[5];$("#countryName").textContent=chosenCountry[countryLang(chosenCountry)==="ar"?1:countryLang(chosenCountry)==="fr"?3:2];applyCountryEvents();applyMovaLocale();renderAll();$("#todayLabel").textContent=new Intl.DateTimeFormat(document.documentElement.lang==="ar"?"ar-TN":document.documentElement.lang==="fr"?"fr-FR":"en-US",{weekday:"long",day:"numeric",month:"long"}).format(new Date())}
+function setCountry(code){chosenCountry=MOVA_COUNTRIES.find(c=>c[0]===code);if(!chosenCountry)return;lang=countryLang(chosenCountry);localStorage.setItem("mova-country",JSON.stringify(chosenCountry));document.documentElement.lang=countryLang(chosenCountry);document.documentElement.dir=countryLang(chosenCountry)==="ar"?"rtl":"ltr";$("#countryGate").hidden=true;$("#countryChange").hidden=false;$("#countryFlag").textContent=chosenCountry[5];$("#countryName").textContent=chosenCountry[countryLang(chosenCountry)==="ar"?1:countryLang(chosenCountry)==="fr"?3:2];applyCountryEvents();applyMovaLocale();renderAll();$("#todayLabel").textContent=new Intl.DateTimeFormat(document.documentElement.lang==="ar"?"ar-TN":document.documentElement.lang==="fr"?"fr-FR":"en-US",{weekday:"long",day:"numeric",month:"long"}).format(new Date());if(!getBirthdayDate())setTimeout(openBirthdaySetup,300)}
 function applyCountryEvents(){events.splice(0,events.length,...events.filter(e=>!String(e.id).startsWith("country-")));if(!chosenCountry)return;const y=new Date().getFullYear(),h=(chosenCountry[6]||"").split(";").filter(Boolean);h.forEach((item,i)=>{const a=item.split("|"),md=a[0].split("-").map(Number);if(md.length!==2||!md[0]||!md[1])return;let d=new Date(y,md[1]-1,md[0]);if(d<=new Date())d=new Date(y+1,md[1]-1,md[0]);const id="country-"+chosenCountry[0]+"-"+i;events.push({id,name:a[1],category:"وطنية",date:d,symbol:a[2]||chosenCountry[5],description:"مناسبة وطنية في "+chosenCountry[1]})})}
+
+function openBirthdaySetup(){
+ const input=$("#birthdayDate");if(input)input.value=localStorage.getItem(BIRTHDAY_KEY)||"";
+ const dialog=$("#birthdayDialog");if(dialog&&!dialog.open)dialog.showModal();
+}
+$("#birthdaySetupOpen").addEventListener("click",openBirthdaySetup);
+$("#birthdayForm").addEventListener("submit",e=>{
+ e.preventDefault();const value=$("#birthdayDate").value;if(!value)return;
+ const birth=new Date(value+"T00:00:00"),today=new Date();today.setHours(0,0,0,0);
+ if(!Number.isFinite(birth.getTime())||birth>today){alert("أدخل تاريخ ميلاد صحيحًا في الماضي.");return;}
+ localStorage.setItem(BIRTHDAY_KEY,value);$("#birthdayDialog").close();renderAll();
+ if(location.hash.startsWith("#/event/birthday")){const ev=birthdayEvent();if(ev)showDetail(ev);}
+});
+
 $("#countrySearch").addEventListener("input",e=>showCountryList(e.target.value));
 $("#countryChange").onclick=()=>{lang=chosenCountry?countryLang(chosenCountry):"ar";$("#gateTitle").textContent=lang==="ar"?"اختر بلدك":lang==="fr"?"Choisissez votre pays":"Choose your country";$("#gateHint").textContent=lang==="ar"?"ستظهر المناسبات واللغة المناسبة لك":lang==="fr"?"Les fêtes et la langue seront adaptées à votre pays.":"Your country's holidays and app language will be personalized.";$("#countrySearch").placeholder=lang==="ar"?"ابحث عن بلدك...":lang==="fr"?"Rechercher un pays...":"Search countries...";$("#countryGate").hidden=false;showCountryList("")};
 if(!chosenCountry){$("#countryGate").hidden=false;$("#countryChange").hidden=true;showCountryList("")}else{setCountry(chosenCountry[0])}
