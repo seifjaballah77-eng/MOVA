@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101923">
+  <meta name="description" content="MOVA — كل لحظة تستحق أن ننتظرها. اكتشف المناسبات القادمة وأنشئ عداداتك الخاصة.">
+  <title>MOVA — Every moment matters</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="ambient ambient-one"></div><div class="ambient ambient-two"></div>
+  <div class="app-shell">
+    <header class="topbar glass">
+      <a class="brand" href="#" aria-label="MOVA home"><span class="brand-mark">m</span><span>MOVA</span></a>
+      <nav class="top-links" aria-label="Main navigation">
+        <a class="active" href="#discover">اكتشف</a><a href="#calendar">التقويم</a><a href="#my-moments">لحظاتي</a>
+      </nav>
+      <div class="top-actions">
+        <button class="icon-button" id="searchToggle" aria-label="بحث" title="بحث"><svg viewBox="0 0 24 24"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 5 5"/></svg></button>
+        <button class="icon-button" id="themeToggle" aria-label="تغيير المظهر" title="تغيير المظهر"><svg viewBox="0 0 24 24"><path d="M20.5 15.2A8.4 8.4 0 0 1 8.8 3.5 8.5 8.5 0 1 0 20.5 15.2Z"/></svg></button>
+        <button class="avatar" aria-label="الملف الشخصي">S</button>
+      </div>
+    </header>
+
+    <main>
+      <section class="welcome-row">
+        <div><p class="eyebrow">مساحة للحظات التي تهمّك</p><h1>كل لحظة لها <em>موعد.</em></h1><p class="subheading">اكتشف ما يقترب، واصنع عدّادًا للحظات التي تنتظرها.</p></div>
+        <div class="today-chip glass"><span class="live-dot"></span><span id="todayLabel">اليوم، لحظة جميلة جديدة</span></div>
+      </section>
+
+      <section class="hero glass" aria-label="المناسبة القادمة">
+        <div class="hero-art"><div class="orb orb-large"></div><div class="orb orb-small"></div><div class="star star-a">✦</div><div class="star star-b">✧</div><div class="moon-shape"></div><div class="art-caption">A MOMENT TO LOOK FORWARD TO</div></div>
+        <div class="hero-content">
+          <div class="hero-topline"><span class="pill"><span class="live-dot"></span> المناسبة القادمة</span><span class="hero-date" id="heroDate">2027</span></div>
+          <p class="hero-kicker">ننتظرها معًا</p>
+          <h2 id="heroTitle">رأس السنة الميلادية</h2>
+          <p class="hero-description" id="heroDescription">بداية جديدة، وأمنيات كثيرة تنتظر أن تتحقق.</p>
+          <div class="countdown" id="heroCountdown" aria-live="off">
+            <div class="time-unit"><strong id="days">00</strong><span>يوم</span></div><i>:</i>
+            <div class="time-unit"><strong id="hours">00</strong><span>ساعة</span></div><i>:</i>
+            <div class="time-unit"><strong id="minutes">00</strong><span>دقيقة</span></div><i>:</i>
+            <div class="time-unit"><strong id="seconds">00</strong><span>ثانية</span></div>
+          </div>
+          <div class="hero-actions"><button class="button button-primary" id="heroExplore">عرض المناسبة <span>←</span></button><button class="button button-quiet" id="heroSave">♡ حفظ</button></div>
+        </div>
+        <div class="hero-index">01 <span>/</span> 08</div>
+      </section>
+
+      <section class="section-block" id="discover">
+        <div class="section-heading"><div><p class="eyebrow">اختر ما يهمّك</p><h2>استكشف المناسبات</h2></div><a class="text-link" href="#all-events">كل المناسبات <span>←</span></a></div>
+        <div class="category-row" id="categoryList">
+          <button class="category active" data-category="الكل"><span class="category-icon">✦</span><span>الكل</span></button>
+          <button class="category" data-category="دينية"><span class="category-icon">☾</span><span>دينية</span></button>
+          <button class="category" data-category="عالمية"><span class="category-icon">◎</span><span>عالمية</span></button>
+          <button class="category" data-category="وطنية"><span class="category-icon">⚑</span><span>وطنية</span></button>
+          <button class="category" data-category="شخصية"><span class="category-icon">♡</span><span>شخصية</span></button>
+          <button class="category" data-category="رياضة"><span class="category-icon">◇</span><span>رياضة</span></button>
+          <button class="category" data-category="دراسة"><span class="category-icon">▤</span><span>دراسة</span></button>
+        </div>
+      </section>
+
+      <section class="section-block" id="all-events">
+        <div class="section-heading"><div><p class="eyebrow">قريبًا في التقويم</p><h2>لحظات قادمة</h2></div><div class="view-switch"><button class="selected" data-view="cards">بطاقات</button><button data-view="list">قائمة</button></div></div>
+        <div class="event-grid" id="eventGrid"></div>
+      </section>
+
+      <section class="bottom-grid">
+        <article class="mini-panel glass" id="calendar">
+          <div class="section-heading compact"><div><p class="eyebrow">نظرة سريعة</p><h2>تقويم اللحظات</h2></div><span class="calendar-month" id="calendarMonth"></span></div>
+          <div class="calendar-week"><span>أح</span><span>إث</span><span>ث</span><span>أر</span><span>خ</span><span>ج</span><span>س</span></div>
+          <div class="calendar-days" id="calendarDays"></div>
+        </article>
+        <article class="create-panel">
+          <div class="create-decoration">✳</div><p class="eyebrow">لحظتك القادمة تبدأ منك</p><h2>هناك موعد<br>تنتظره بشوق؟</h2><p>أنشئ عدّادك الخاص واحتفظ باللحظة أمامك دائمًا.</p><button class="button button-light" id="createOpen">＋ أنشئ عدّادًا</button>
+        </article>
+      </section>
+
+      <section class="my-moments glass" id="my-moments"><div><p class="eyebrow">مساحتك الشخصية</p><h2>لحظاتي المحفوظة</h2><p>كل ما تريد تذكّره، في مكان واحد.</p></div><div class="saved-empty" id="savedEmpty"><span>♡</span><p>لم تحفظ أي مناسبة بعد.</p></div><div class="saved-list" id="savedList"></div></section>
+    </main>
+
+    <footer><a class="brand footer-brand" href="#"><span class="brand-mark">m</span><span>MOVA</span></a><span>Every moment matters.</span><span>© MOVA 2026</span></footer>
+  </div>
+
+  <nav class="floating-nav glass" aria-label="Mobile navigation"><a class="active" href="#"><span>⌂</span>الرئيسية</a><a href="#discover"><span>◈</span>اكتشف</a><button id="mobileCreate" aria-label="إنشاء عداد">＋</button><a href="#calendar"><span>▦</span>التقويم</a><a href="#my-moments"><span>♡</span>لحظاتي</a></nav>
+
+  <div class="search-overlay" id="searchOverlay" aria-hidden="true"><div class="search-box glass"><input id="searchInput" type="search" placeholder="ابحث عن مناسبة..." aria-label="ابحث عن مناسبة"><button id="searchClose" class="icon-button" aria-label="إغلاق">×</button></div></div>
+
+  <dialog id="createDialog" class="modal">
+    <form method="dialog" id="createForm">
+      <button class="modal-close" value="cancel" aria-label="إغلاق">×</button><p class="eyebrow">اصنع لحظتك</p><h2>عدّاد جديد</h2>
+      <label>اسم المناسبة<input id="customName" required maxlength="48" placeholder="مثلاً: يوم تخرّجي"></label>
+      <label>التاريخ والوقت<input id="customDate" type="datetime-local" required></label>
+      <label>التصنيف<select id="customCategory"><option>شخصية</option><option>دينية</option><option>عالمية</option><option>وطنية</option><option>رياضة</option><option>دراسة</option></select></label>
+      <label>وصف قصير<input id="customDescription" maxlength="90" placeholder="لماذا تنتظر هذه اللحظة؟"></label>
+      <button class="button button-primary modal-submit" type="submit">إنشاء العدّاد</button>
+    </form>
+  </dialog>
+  <script src="app.js"></script>
+</body>
+</html>
