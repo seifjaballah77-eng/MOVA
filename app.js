@@ -144,6 +144,14 @@ function renderCards(){
  $$("[data-save]").forEach(b=>b.addEventListener("click",()=>toggleSave(b.dataset.save)));
  $$("[data-open-event]").forEach(a=>a.addEventListener("click",ev=>{ev.preventDefault();const e=allEvents().find(x=>x.id===a.dataset.openEvent);if(e)openEvent(e);}));
 }
+$("#railCreate")?.addEventListener("click",openCreate);
+$(".rail-link[href^='#']").forEach(link=>link.addEventListener("click",()=>{$(".rail-link[href^='#']").forEach(x=>x.classList.toggle("active",x===link));}));
+window.addEventListener("wheel",e=>{
+ if(e.ctrlKey||e.target.closest("dialog,.country-card,.search-box"))return;
+ const detail=$("#eventDetail");
+ if(detail&&!detail.hidden){detail.scrollTop+=e.deltaY;e.preventDefault();return;}
+ window.scrollBy({top:e.deltaY,left:0,behavior:"auto"});e.preventDefault();
+},{passive:false});
 $("#heroExplore").addEventListener("click",()=>{const e=allEvents()[0];if(e)openEvent(e);});
 $("#detailBack").addEventListener("click",()=>{location.hash="home";});
 $("#detailSave").addEventListener("click",()=>{if(activeDetailEvent){toggleSave(activeDetailEvent.id);$("#detailSave").textContent=saved.has(activeDetailEvent.id)?"♥ محفوظة":"♡ حفظ المناسبة";}});
