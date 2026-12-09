@@ -78,7 +78,7 @@
           <div class="calendar-days" id="calendarDays"></div>
         </article>
         <article class="create-panel">
-          <div class="create-decoration">✳</div><p class="eyebrow">لحظتك القادمة تبدأ منك</p><h2>هناك موعد<br>تنتظره بشوق؟</h2><p>أنشئ عدّادك الخاص واحتفظ باللحظة أمامك دائمًا.</p><button class="button button-light" id="createOpen">＋ أنشئ عدّادًا</button>
+          <div class="create-decoration">✳</div><p class="eyebrow">لحظتك القادمة تبدأ منك</p><h2>هناك موعد<br>تنتظره بشوق؟</h2><p>أنشئ عدّادك الخاص واحتفظ باللحظة أمامك دائمًا.</p><button class="button button-light" id="createOpen">＋ أنشئ عدّادًا</button><button class="button button-light" id="birthdaySetupOpen" type="button">✿ ضبط تاريخ الميلاد</button>
         </article>
       </section>
 
@@ -109,6 +109,16 @@
       <button class="button button-primary modal-submit" type="submit">إنشاء العدّاد</button>
     </form>
   </dialog>
-  <script src="app.js?v=20261209-4"></script>
+  <dialog id="birthdayDialog" class="modal">
+    <form method="dialog" id="birthdayForm">
+      <button class="modal-close" value="cancel" aria-label="إغلاق">×</button>
+      <p class="eyebrow">مساحتك الشخصية</p>
+      <h2>متى يوم ميلادك؟</h2>
+      <p class="subheading">أدخل تاريخ ميلادك مرة واحدة، وسيحسب MOVA موعد عيد ميلادك القادم ويحدّث العدّاد تلقائيًا كل ثانية.</p>
+      <label>تاريخ الميلاد<input id="birthdayDate" type="date" required></label>
+      <button class="button button-primary modal-submit" type="submit">حفظ تاريخ ميلادي</button>
+    </form>
+  </dialog>
+  <script src="app.js?v=20261209-5"></script>
 </body>
 </html>
